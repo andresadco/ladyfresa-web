@@ -654,7 +654,7 @@ var COLORES_MANCHA = ['#A6182E', '#F9A8BB'], vueltaMancha = 0;
 
 var lienzo = document.getElementById('lienzo');
 lienzo.innerHTML = escenaAntojo() + escenaAcompana() + escenaMarca() +
-  '<section class="escena video" data-id="base-fit"><video muted playsinline preload="auto" src="video/base-fit.mp4"></video></section>' +
+  '<section class="escena video" data-id="base-fit"><video muted playsinline webkit-playsinline preload="auto" poster="video/base-fit.jpg" src="video/base-fit.mp4"></video></section>' +
   '<div id="avance"></div>';
 
 /* Qué escenas rota cada tele: #pantalla-1, #pantalla-2 o #pantalla-3. Sin nada, rota todo.
@@ -671,8 +671,24 @@ var avance = document.getElementById('avance');
 var actual = null, reloj = 0;
 function dura(id){ return (VIDEOS[id] || LARGAS[id] || DUR / 1000) * 1000; }
 
+/* Si la tele o el cel no deja correr el video (ahorro de batería, sin señal), esa escena se salta
+   y se vuelve a intentar a los 5 minutos, para que nunca quede una pantalla en blanco. */
+var ROTAS = {};
+function tocar(v, id, tVideo){
+  var falla = function(){
+    if (actual !== id || ROTAS[id]) return;
+    ROTAS[id] = 1; v.pause(); actual = null; mostrar();
+    setTimeout(function(){ delete ROTAS[id]; }, 5 * 60 * 1000);
+  };
+  var ir = function(){ try { v.currentTime = tVideo / 1000; } catch(e){} };
+  if (v.readyState >= 1) ir(); else v.addEventListener('loadedmetadata', ir, {once:true});
+  var p = v.play(); if (p && p.catch) p.catch(falla);
+  setTimeout(function(){ if (actual === id && (v.paused || v.readyState < 2)) falla(); }, 4000);
+}
+
 function mostrar(){
-  var ids = GRUPOS[location.hash.slice(1)] || TODAS;
+  var ids = (GRUPOS[location.hash.slice(1)] || TODAS).filter(function(e){ return !ROTAS[e]; });
+  if (!ids.length) ids = ['marca'];
   var total = 0, i;
   for (i = 0; i < ids.length; i++) total += dura(ids[i]);
   // Se guía por el reloj, así todas las teles cambian al mismo tiempo.
@@ -683,13 +699,14 @@ function mostrar(){
     var primera = actual === null, tVideo = t;
     actual = id;
     var cambiar = function(){
+      if (actual !== id) return;
       var s = lienzo.querySelectorAll('.escena'), sel = null;
       for (var j = 0; j < s.length; j++){
         var esta = s[j].getAttribute('data-id') === id, v = s[j].querySelector('video');
         s[j].classList.toggle('on', esta);
         if (esta) sel = s[j];
         if (v){
-          if (esta){ try { v.currentTime = tVideo / 1000; } catch(e){} var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+          if (esta) tocar(v, id, tVideo);
           else v.pause();
         }
       }
