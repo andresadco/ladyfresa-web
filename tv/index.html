@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Menú de pantallas Lady Fresa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Lienzo fijo de 1920x1080 que se escala a la tele. Panel vino con onda a la izquierda, contenido sobre crema. */
+:root{
+  color-scheme: light;
+  --vino:#A6182E;
+  --vino-hondo:#7C1022;
+  --crema:#FFF7F3;
+  --rosa:#F9A8BB;
+  --texto:#5A2A33;
+  --marco:#2A0D13;
+  --titulo:'Brice','Barlow',sans-serif;
+  --mano:'NothingPena','Caveat Brush',cursive;
+  --cuerpo:'Barlow',system-ui,sans-serif;
+}
+@font-face{font-family:'Brice';src:url('fonts/brice-black.otf') format('opentype');font-weight:900;font-display:swap}
+@font-face{font-family:'NothingPena';src:url('fonts/nothingpena.otf') format('opentype');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--marco);overflow:hidden}
+body{font-family:var(--cuerpo);color:var(--texto)}
+#lienzo{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--crema);overflow:hidden;transform-origin:center center}
+
+.escena{position:absolute;inset:0;opacity:0;visibility:hidden}
+.escena.on{opacity:1;visibility:visible}
+.escena.on .a{animation:sube .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms + 150ms)}
+@keyframes sube{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.flota{animation:flota 4.5s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-700ms)}
+@keyframes flota{from{transform:translateY(-9px) rotate(-1.2deg)}to{transform:translateY(9px) rotate(1.2deg)}}
+
+/* Panel vino con onda */
+.panel{position:absolute;left:0;top:0;width:520px;height:1080px;color:var(--crema)}
+.panel svg{position:absolute;inset:0;width:100%;height:100%}
+.panel .logo{position:absolute;left:56px;top:54px;width:250px}
+.panel h1{position:absolute;left:56px;top:250px;width:380px;font-family:var(--titulo);font-weight:900;font-size:104px;line-height:.92;letter-spacing:.5px;text-transform:uppercase}
+.panel .frase{position:absolute;left:56px;top:560px;width:350px;font-family:var(--mano);font-size:58px;line-height:1.02;color:var(--rosa);transform:rotate(-3deg)}
+.panel .mascota{position:absolute;left:70px;bottom:36px;height:300px}
+
+.cont{position:absolute;left:520px;right:0;top:0;bottom:0;padding:70px 80px 70px 50px;display:flex;flex-direction:column}
+.precio{font-family:var(--titulo);font-weight:900;color:var(--vino);font-variant-numeric:tabular-nums}
+.precio small{font-size:.55em;vertical-align:.5em;margin-right:2px}
+h2{font-family:var(--titulo);font-weight:900;color:var(--vino);font-size:46px;text-transform:uppercase;letter-spacing:.5px}
+.nota{font-family:var(--mano);color:var(--vino);font-size:46px;line-height:1}
+
+/* Arma la tuya */
+.frutas{display:flex;justify-content:space-between;gap:30px;margin-top:6px}
+.fruta{flex:1;text-align:center}
+.fruta img{height:400px;display:block;margin:0 auto}
+.fruta b{display:block;font-family:var(--titulo);font-size:58px;color:var(--vino);margin-top:6px}
+.tamanos{display:flex;gap:28px;margin-top:40px}
+.tam{flex:1;border:4px solid var(--vino);border-radius:28px;padding:20px 30px;display:flex;align-items:center;justify-content:space-between}
+.tam span{font-size:38px;font-weight:700;line-height:1.1}
+.tam span i{display:block;font-style:normal;font-weight:500;font-size:26px;opacity:.8}
+.tam .precio{font-size:86px;line-height:1}
+.incluye{display:flex;align-items:center;gap:26px;margin-top:44px}
+.bases{margin-top:22px;display:grid;grid-template-columns:auto 1fr;gap:14px 30px;font-size:36px;font-weight:600;align-items:baseline}
+.bases dt{font-family:var(--titulo);color:var(--vino);font-size:38px;white-space:nowrap}
+
+/* Especiales */
+.esp-grid{flex:1;display:flex;gap:26px;align-items:stretch;margin-top:10px}
+.esp{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.esp img{width:100%;height:350px;object-fit:contain}
+.esp .sinfoto{width:270px;height:270px}
+.esp b{font-family:var(--titulo);font-size:46px;line-height:1;color:var(--vino);margin-top:18px;min-height:92px;display:flex;align-items:center}
+.esp p{font-size:30px;font-weight:500;line-height:1.22;margin-top:12px;flex:1}
+.esp .precio{font-size:92px;line-height:1;margin-top:10px}
+.pie{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;font-size:30px;font-weight:600}
+
+/* Toppings y más */
+.dos{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:70px}
+.lista{margin-top:14px;columns:2;column-gap:36px;font-size:30px;font-weight:600;line-height:1.42;list-style:none}
+.lista.una{columns:1}
+.sub{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px solid var(--vino);padding-bottom:8px}
+.sub .precio{font-size:44px}
+.bloque + .bloque{margin-top:26px}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:32px;font-weight:700;margin-top:12px}
+.fila i{font-style:normal;font-weight:500;font-size:26px;display:block;opacity:.8}
+.fila .precio{font-size:46px}
+
+/* Escena de marca (tipo promo animada) */
+.marca{background:var(--crema)}
+.marca .gigante{position:absolute;left:110px;top:190px;font-family:var(--titulo);font-weight:900;font-size:205px;line-height:.88;color:var(--vino);text-transform:uppercase}
+.marca .gigante > span{display:block}
+.marca .mano{position:absolute;left:120px;top:690px;width:720px;font-family:var(--mano);font-size:92px;line-height:1;color:var(--vino);transform:rotate(-3deg)}
+.marca .vaso{position:absolute;height:600px}
+.marca .v1{right:330px;top:170px;height:560px}
+.marca .v2{right:100px;top:340px;height:500px}
+.marca .masc{position:absolute;left:990px;bottom:50px;height:230px;z-index:2}
+.marca .mancha{position:absolute;right:70px;top:120px;width:840px;height:840px;border-radius:50%;background:var(--rosa);opacity:.55}
+
+
+/* Pantalla 1: Arma tu antojo en 3 pasos (menú fijo con toppings que van cambiando) */
+.aj .izq{position:absolute;left:0;top:0;width:960px;height:1080px;background:var(--vino);color:#fff;overflow:hidden}
+.aj .der{position:absolute;left:960px;top:0;width:960px;height:1080px;background:#F7F0EB;color:var(--vino-hondo)}
+.aj .tit{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:var(--titulo);font-weight:900;font-size:96px;line-height:1;color:var(--rosa);letter-spacing:1px}
+.aj .tit i{display:block;font-family:var(--mano);font-style:normal;font-weight:400;font-size:118px;color:#fff;transform:rotate(-3deg);margin-top:-14px;letter-spacing:0}
+.aj .masc{position:absolute;right:-44px;top:138px;height:196px}
+.aj .paso{position:absolute;left:70px;font-family:var(--titulo);font-weight:900;font-size:40px;color:var(--rosa);display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.aj .paso u{text-decoration-thickness:3px;text-underline-offset:9px;text-decoration-color:#fff}
+.aj .paso em{font-family:var(--mano);font-style:normal;font-weight:400;font-size:70px;line-height:.6}
+.aj .der .paso{left:80px;color:var(--vino-hondo)}
+.aj .der .paso em{color:var(--vino)}
+.aj .frutas3{position:absolute;left:80px;right:80px;top:350px;display:flex;justify-content:space-between}
+.aj .frutas3 div{width:260px;text-align:center;font-size:33px;font-weight:600}
+.aj .frutas3 img{height:215px;display:block;margin:0 auto 4px}
+.aj table{position:absolute;left:56px;top:716px;width:860px;border-collapse:collapse}
+.aj th{height:104px;vertical-align:top}
+.aj th span{display:inline-flex;width:84px;height:84px;border-radius:50%;background:var(--rosa);color:#fff;font-family:var(--mano);font-size:54px;align-items:center;justify-content:center;font-weight:400}
+.aj td{font-size:33px;font-weight:600;height:51px;white-space:nowrap}
+.aj td:first-child::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rosa);margin-right:10px;vertical-align:middle}
+.aj td.p{width:128px;text-align:center;font-family:var(--titulo);font-weight:900;font-size:41px;color:#FFE1E7;font-variant-numeric:tabular-nums;border-left:2px solid rgba(255,255,255,.35)}
+.aj td.p:nth-child(2){border-left:0}
+.aj td small{font-size:24px;font-weight:500;opacity:.9}
+.aj td mark{background:#fff;color:var(--vino);font-size:22px;font-weight:600;border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.aj td b{font-family:var(--mano);font-weight:400;background:#fff;color:var(--vino);font-size:25px;border-radius:50%;padding:4px 9px;margin-right:6px;display:inline-block;transform:rotate(-10deg)}
+.aj .foto{position:absolute;left:66px;top:150px;width:230px;text-align:center;font-size:27px;font-weight:600;line-height:1.05}
+.aj .foto span{display:flex;height:58px;align-items:flex-end;justify-content:center}
+.aj .foto img{width:210px;height:195px;object-fit:contain;display:block;margin:0 auto}
+.aj .cambia{transition:opacity .35s ease, transform .35s ease}
+.aj .cambia.fuera{opacity:0;transform:scale(.9)}
+.aj .tops{position:absolute;left:330px;right:40px;top:140px;columns:2;column-gap:26px;list-style:none;font-size:25px;font-weight:600;line-height:30px;white-space:nowrap}
+.aj .tops li{padding:0 10px 0 24px;position:relative;border-radius:16px;transition:background .3s}
+.aj .tops li::before{content:'';position:absolute;left:8px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--vino)}
+.aj .tops li.act{background:var(--rosa)}
+.aj .incl{position:absolute;left:0;right:0;top:446px;text-align:center;font-size:31px;font-weight:500}
+.aj .incl b{font-weight:700;border-bottom:4px solid var(--vino)}
+.aj .caja{position:absolute;left:60px;right:58px;top:512px;bottom:52px;border:3px solid var(--vino);border-radius:20px;text-align:center;padding-top:14px}
+.aj .caja h3{font-family:var(--titulo);font-weight:900;font-size:52px;line-height:1;color:var(--vino-hondo)}
+.aj .caja h3 i{display:block;font-family:var(--mano);font-style:normal;font-weight:400;font-size:74px;color:var(--vino);transform:rotate(-4deg);margin-top:-12px}
+.aj .tres{display:flex;justify-content:space-between;padding:0 26px;margin-top:2px}
+.aj .tres > div{width:250px;font-size:31px;font-weight:600;line-height:1.08}
+.aj .tres > div.medio{width:330px}
+.aj .tres .precio{display:block;font-size:40px;margin-top:4px}
+.aj .tres img{height:190px;display:block;margin:0 auto}
+.aj .medio .par{display:flex;justify-content:center;gap:16px}
+.aj .medio .par img{height:176px;margin-top:14px}
+.aj .extra{position:relative}
+.aj .extra span.et{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--vino);color:#fff;font-size:20px;font-weight:700;line-height:1.05;border-radius:14px;padding:5px 12px;white-space:nowrap;z-index:1}
+.aj .extra img{height:170px;margin-top:22px}
+.aj .cons{position:absolute;left:0;right:0;bottom:12px;font-style:italic;font-size:31px;font-weight:500}
+
+/* Pantalla 2: Acompaña tu antojo (bebidas) + carrusel de Especiales */
+.ac .izq{position:absolute;left:0;top:0;width:690px;height:1080px;background:var(--vino);color:#fff;overflow:hidden}
+.ac .der{position:absolute;left:690px;top:0;width:1230px;height:1080px;background:#F7F0EB;overflow:hidden}
+.ac .tit{position:absolute;left:0;right:0;top:40px;text-align:center;font-family:var(--titulo);font-weight:900;font-size:76px;line-height:1;color:var(--rosa)}
+.ac .tit i{display:block;font-family:var(--mano);font-style:normal;font-weight:400;font-size:92px;color:#fff;transform:rotate(-3deg);margin-top:-8px}
+.ac .beb{position:absolute;left:58px;right:56px;top:246px;list-style:none;font-size:31px;font-weight:600}
+.ac .beb li{display:flex;justify-content:space-between;align-items:center;height:56px;position:relative}
+.ac .beb li b{font-family:var(--titulo);font-weight:900;font-size:34px;color:var(--rosa);font-variant-numeric:tabular-nums}
+.ac .beb li::before{content:'✦';position:absolute;left:-36px;color:var(--rosa);font-size:30px;opacity:0;transform:scale(.3) rotate(-40deg);transition:all .4s}
+.ac .beb li.act::before{opacity:1;transform:none}
+.ac .circ{position:absolute;left:186px;top:668px;width:340px;height:340px;border-radius:50%;background:#FD9BB2}
+.ac .lata{position:absolute;left:206px;top:646px;width:300px;height:384px;object-fit:contain;transition:opacity .4s ease, transform .5s cubic-bezier(.2,.9,.2,1)}
+.ac .lata.fuera{opacity:0;transform:translateY(60px) rotate(8deg)}
+.ac .masc{position:absolute;left:-64px;bottom:-24px;height:262px}
+.ac h2{position:absolute;left:0;right:0;top:36px;text-align:center;font-family:var(--titulo);font-weight:900;font-size:78px;color:var(--vino);text-transform:none;letter-spacing:0}
+.ac .vent{position:absolute;left:30px;top:0;width:1170px;height:1080px;overflow:hidden}
+.ac .riel{position:absolute;left:25px;top:0;height:1080px;display:flex;gap:35px;transition:transform .9s cubic-bezier(.3,.8,.2,1)}
+.ac .tar{position:relative;width:350px;flex:none;height:1080px}
+.ac .tar img{position:absolute;left:-55px;top:120px;width:460px;height:640px;object-fit:contain;object-position:bottom;z-index:1}
+.ac .tar .cj{position:absolute;left:0;right:0;top:690px;bottom:58px;border:3px solid var(--vino);border-radius:16px;text-align:center;padding:64px 16px 0;color:var(--vino-hondo)}
+.ac .tar .cj b{display:block;font-family:var(--titulo);font-weight:900;font-size:38px;line-height:1;color:var(--vino)}
+.ac .tar .cj span{display:block;font-family:var(--titulo);font-weight:900;font-size:33px;margin-top:6px}
+.ac .tar .cj p{font-size:23px;font-weight:500;line-height:1.15;margin-top:10px}
+.ac .tar .fav{position:absolute;right:-14px;top:640px;z-index:2;background:var(--vino);color:#fff;font-size:20px;font-weight:700;line-height:1.05;padding:12px 14px;border-radius:50%;transform:rotate(8deg);text-align:center}
+/* Movimiento estilo EyeCatch */
+.lw{display:inline-block;white-space:nowrap}
+.l{display:inline-block;transform-origin:50% 100%}
+.chispa{position:absolute;pointer-events:none;z-index:40;will-change:transform}
+.ovalo{position:absolute;pointer-events:none;overflow:visible}
+#mancha{position:absolute;inset:0;width:1920px;height:1080px;z-index:60;pointer-events:none}
+.marca .gigante .g{position:relative;display:inline-block}
+.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--crema)}
+#avance{position:absolute;left:0;bottom:0;height:8px;background:var(--rosa);width:0}
+#avance.corre{animation:avanza var(--dur) linear both}
+@keyframes avanza{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){
+  .escena.on .a,.flota,#avance.corre{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="lienzo"></div>
+<script>
+/* Datos del POS de Lady Fresa (precios de tienda), tomados el 3-dic-2026.
+   En la versión de las teles esto se lee en vivo del POS. */
+var MENU = {
+  tamanos: [
+    {n:'Chico', oz:'12 oz', p:99},
+    {n:'Mediano', oz:'16 oz', p:135},
+    {n:'Grande', oz:'24 oz', p:149}
+  ],
+  frutas: [
+    {n:'Fresas', img:'fresa'},
+    {n:'Plátanos', img:'platano'},
+    {n:'Combinado', img:'combinado'}
+  ],
+  bases: [
+    {t:'Incluidas', d:'Crema · Crema sin azúcar'},
+    {t:'+ $15', d:'Chococrema · Caramel cream · Yogurt griego'},
+    {t:'+ $25', d:'Chocolate · Caramelo'}
+  ],
+  especiales: [
+    {n:'Lady Clásica', p:149, img:'clasica', d:'Crumble de canela con nuez, miel maple y vainilla'},
+    {n:'La Caramelita', p:149, img:'caramelita', d:'Plátano, caramelo de la fuente, granola de la casa y galleta Lotus'},
+    {n:'La Más Mexa', p:149, img:'mexa', d:'Fresa y plátano, crumble de mazapán, ate de guayaba y lechera'},
+    {n:'La Cookie Lover', p:159, img:'cookie', d:'Doble Oreo, chocolate de la fuente y Kit Kat'},
+    {n:'Lady Lotus', p:159, img:'lotus', d:'Caramelo de la fuente, crumble y salsa Lotus'},
+    {n:'La Presumida', p:159, img:'presumida', d:'Crema de avellana, crumble de Nutella y Ferrero'},
+    {n:'Cacao Crush', p:159, img:'cacao', d:'Spread de cacao con nibs, chocolate derretido, crumble de cacao y nuez'},
+    {n:'La Japoneza', p:169, img:'japoneza', d:'Spread de matcha, chocolate, coco y Pocky de matcha'},
+    {n:'La Pistachona', p:189, img:'pistachona', d:'Kataifi crujiente, crema de pistache y chocolate de la fuente'},
+    {n:'La Dubai', p:225, img:'dubai', d:'Fresa fresca, crema de pistache, chocolate de nuestra fuente infinita y kataifi crujiente tostado encima.'}
+  ],
+  toppings: ['Nuez','Almendra fileteada','Oreo','Lechera','Coco','M&M’s','Choco chips','Nutella crujiente','Mazapán','Granola de la casa','Mazapán especial','Girasol dulce','Amaranto especial','Crumble de canela','Ajonjolí especial','Guayabazo','Crumble de cacao','Crumble de matcha'],
+  premium: ['Crema de pistache','Dubai Crunch','Galleta Lotus','Crumble Lotus','Spread de matcha','Ferrero crujiente','Salsa Lotus','Crumble de Ferrero','Kit Kat','Spread de cacao','Spread de avellana'],
+  extraBasico: 15, extraPremium: 25, shot: 25,
+  bebidas: [
+    {n:'Café de olla', d:'12 oz, con canela y piloncillo', p:45},
+    {n:'Agua mineral de sabor', d:'Pitaya · Jengibre · Limón-menta · Sandía-limón', p:50},
+    {n:'Agua mineral o natural', d:'', p:50}
+  ],
+  combos: [
+    {n:'Fresas chicas + café de olla', p:120},
+    {n:'Fresas medianas + café de olla', p:160}
+  ]
+};
+
+var DUR = 12000; // milisegundos por escena
+
+function $$(p){ return '<span class="precio"><small>$</small>' + p + '</span>'; }
+function escenaMarca(){
+  return '<section class="escena marca" data-id="marca"><div class="mancha"></div>' +
+    '<div class="gigante"><span>Date</span><span>el <b class="g" style="font-weight:inherit">gusto</b></span></div>' +
+    '<div class="mano">fresas con crema, más buenas que tu crush</div>' +
+    '<img class="masc flota" style="--i:2" src="img/mascota-coqueta.png" alt="">' +
+    '<img class="vaso v1 flota" style="--i:0" src="img/pistachona.webp" alt="">' +
+    '<img class="vaso v2 flota" style="--i:3" src="img/clasica.webp" alt=""></section>';
+}
+
+/* Pantalla 1: precios como aparecen hoy en la pantalla de las tiendas. */
+var ANTOJO = {
+  filas: [
+    {n:'Crema Especial <mark>Con o sin azúcar</mark>', p:[99,135,149]},
+    {n:'Chococrema o Caramelcream', p:[115,150,165]},
+    {n:'<b>Nuevo</b>Fit <small>(Yogurt Griego)</small>', p:[115,150,165]},
+    {n:'Solo Chocolate o Caramelo', p:[124,159,175]}
+  ],
+  basicos: [
+    {n:'Almendra Fileteada', f:'almendra'}, {n:'Amaranto Especial', f:'amaranto'}, {n:'Choco Chips', f:'chocochips'},
+    {n:'Galleta Oreo Triturada', f:'oreo'}, {n:'Girasol Dulce'}, {n:'Granola LF', f:'granola'},
+    {n:'Guayabazo', f:'guayabazo'}, {n:'Hojuelas de Coco', f:'coco'}, {n:'Lechera', f:'lechera'},
+    {n:'M&M’s', f:'mms'}, {n:'Mazapán Especial', f:'mazapan-especial'}, {n:'Mazapán'},
+    {n:'Nuez Triturada', f:'nuez'}, {n:'Nutella Crujiente'}, {n:'Ajonjolí Especial'},
+    {n:'Crumble de Canela'}, {n:'Crumble de Cacao'}, {n:'Crumble de Matcha'}
+  ],
+  premium: ['p-pistache','p-kitkat','p-lotus','p-salsa-lotus','p-crumble-lotus']
+};
+function escenaAntojo(){
+  var fr = MENU.frutas.map(function(x){ return '<div><img class="flota" src="img/' + x.img + '.webp" alt="">' + x.n.replace(/s$/,'') + '</div>'; }).join('');
+  var filas = ANTOJO.filas.map(function(r){
+    return '<tr><td>' + r.n + '</td>' + r.p.map(function(p){ return '<td class="p">$' + p + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  var tops = ANTOJO.basicos.map(function(x,i){ return '<li data-i="' + i + '">' + x.n + '</li>'; }).join('');
+  return '<section class="escena aj" data-id="antojo">' +
+    '<div class="izq"><div class="tit">ARMA TU ANTOJO<i>en 3 pasos</i></div>' +
+      '<img class="masc flota" src="img/mascota-hola.png" alt="">' +
+      '<div class="paso" style="top:286px"><em>1.</em> Elige tu fruta</div>' +
+      '<div class="frutas3">' + fr + '</div>' +
+      '<div class="paso" style="top:630px"><em>2.</em> <span>Escoge el <u>tamaño</u> y <u>base</u> de tu antojo</span></div>' +
+      '<table><tr><th></th><th><span>CH</span></th><th><span>M</span></th><th><span>G</span></th></tr>' + filas + '</table></div>' +
+    '<div class="der"><div class="paso" style="top:66px"><em>3.</em> Escoge tus 2 toppings básicos gratis.</div>' +
+      '<div class="foto cambia" id="ajFoto"><span></span><img alt=""></div>' +
+      '<ul class="tops" id="ajTops">' + tops + '</ul>' +
+      '<div class="incl">¡Van incluidos en tu precio, <b>sin costo extra!</b></div>' +
+      '<div class="caja"><h3>¿Le subimos al<i>antojo?</i></h3><div class="tres">' +
+        '<div>Toppings Premium<span class="precio">$' + MENU.extraPremium + '</span><img class="cambia" id="ajPrem" alt=""></div>' +
+        '<div class="medio">Shot Extra<br><span style="white-space:nowrap">Chocolate &nbsp;·&nbsp; Caramelo</span><span class="precio">$' + MENU.shot + '</span><div class="par"><img src="img/t/shot-chocolate.webp" alt=""><img src="img/t/shot-caramelo.webp" alt=""></div></div>' +
+        '<div>Toppings Extra Básicos<span class="precio">$' + MENU.extraBasico + '</span><div class="extra cambia" id="ajExtra"><span class="et"></span><img alt=""></div></div>' +
+      '</div><div class="cons">Consiéntete tantito más</div></div></div></section>';
+}
+function girarAntojo(){
+  var conFoto = ANTOJO.basicos.filter(function(x){ return x.f; });
+  var estado = {};
+  function pon(clave, valor, el, hacer){
+    if (estado[clave] === valor) return;
+    var primera = estado[clave] === undefined;
+    estado[clave] = valor;
+    if (primera){ hacer(); return; }
+    MOV.mov(el, [{transform:'none'}, {opacity:0, transform:'scale(.55) rotate(-8deg)', filter:'blur(8px)'}], {dur:260, ease:MOV.EASE.sale, fill:'forwards'});
+    setTimeout(function(){
+      el.getAnimations().forEach(function(a){ a.cancel(); });
+      hacer(); MOV.pop(el, 0, 480);
+      if (actual === 'antojo'){ var r = enLienzo(el); MOV.chispas(lienzo, r.x + r.w*0.5, r.y + r.h*0.5, 3, ['#A6182E','#F9A8BB'], r.w*0.55); }
+    }, 270);
+  }
+  var foto = document.getElementById('ajFoto'), prem = document.getElementById('ajPrem'), extra = document.getElementById('ajExtra');
+  var lis = document.getElementById('ajTops').children;
+  function tic(){
+    var a = Math.floor(Date.now() / 3200) % conFoto.length;
+    var b = Math.floor((Date.now() + 2100) / 6400) % ANTOJO.premium.length;
+    var c = (Math.floor((Date.now() + 1100) / 4300) + 5) % conFoto.length;
+    pon('a', a, foto, function(){
+      foto.querySelector('span').textContent = conFoto[a].n;
+      foto.querySelector('img').src = 'img/t/' + conFoto[a].f + '.webp';
+      for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('act', ANTOJO.basicos[i] === conFoto[a]);
+    });
+    pon('b', b, prem, function(){ prem.src = 'img/t/' + ANTOJO.premium[b] + '.webp'; });
+    pon('c', c, extra, function(){
+      extra.querySelector('.et').textContent = conFoto[c].n;
+      extra.querySelector('img').src = 'img/t/' + conFoto[c].f + '.webp';
+    });
+  }
+  conFoto.forEach(function(x){ new Image().src = 'img/t/' + x.f + '.webp'; });
+  ANTOJO.premium.forEach(function(f){ new Image().src = 'img/t/' + f + '.webp'; });
+  tic(); setInterval(tic, 400);
+}
+
+/* Pantalla 2: bebidas y especiales, con nombres, precios y descripciones del POS. */
+var BEBIDAS = [
+  {n:'Agua Mineral', p:50}, {n:'Agua Mineral Jengibre', p:50, f:'jengibre'}, {n:'Agua Mineral Limón-Menta', p:50, f:'limon-menta'},
+  {n:'Agua Mineral Pitaya', p:50, f:'pitaya'}, {n:'Agua Mineral Sandía-Limón', p:50, f:'sandia-limon'},
+  {n:'Agua Natural', p:50}, {n:'Café de Olla', p:45, f:'cafe'}
+];
+var ESPECIALES = [
+  {n:'La Pistachona', p:189, img:'pistachona', d:'Fresas frescas, crema especial, nuestro kataifi crujiente con crema de pistache premium y chocolate de nuestra fuente.'},
+  {n:'La Japoneza', p:169, img:'japoneza', d:'Spread de matcha, fresas y chocolate derretido, coronada con coco rallado, chispas de chocolate y dos Pocky de matcha.'},
+  {n:'Cacao Crush', p:159, img:'cacao', d:'Capas de crema y fresa, spread de cacao con nibs, chocolate derretido, crumble de cacao y nuez.'},
+  {n:'La Presumida', p:159, img:'presumida', d:'Crema artesanal de avellana, crumble de nutella, nuestra crema especial y coronamos con ferrero.'},
+  {n:'La Cookie Lover', p:159, img:'cookie', d:'Fresas, crema especial, doble Oreo y chocolate caliente de la fuente, coronada con Oreo y chocolate Kit Kat.'},
+  {n:'Lady Lotus', p:159, img:'lotus', d:'Fresas frescas con crema especial, caramelo de la fuente infinita, crumble crujiente de lotus y salsa Lotus irresistible.'},
+  {n:'Lady Clásica', p:149, img:'clasica', fav:1, d:'Crema, fresa y crumble de canela con nuez, coronada con miel maple y vainilla.'},
+  {n:'La Caramelita', p:149, img:'caramelita', d:'Capas de plátano suave, crema especial y caramelo de nuestra fuente infinita, con nuestra granola de la casa y galleta lotus.'},
+  {n:'La Más Mexa', p:149, img:'mexa', d:'Fresas y plátano con crema especial, crumble de mazapán, ate de guayaba, lechera y girasol caramelizado. Puro antojo mexa.'},
+  {n:'La Dubai', p:225, img:'dubai', d:'Fresa fresca, crema de pistache, chocolate de nuestra fuente infinita y kataifi crujiente tostado encima.'}
+];
+var PASO_ESP = 5; // segundos por especial
+function escenaAcompana(){
+  var beb = BEBIDAS.map(function(x){ return '<li>' + x.n + '<b>$' + x.p + '</b></li>'; }).join('');
+  var lista = ESPECIALES.concat(ESPECIALES.slice(0,3));
+  var tar = lista.map(function(x){
+    return '<div class="tar"><img src="img/' + x.img + '.webp" alt="">' + (x.fav ? '<div class="fav">La favorita<br>de siempre</div>' : '') +
+      '<div class="cj"><b>' + x.n + '</b><span>$' + x.p + '</span><p>' + x.d + '</p></div></div>';
+  }).join('');
+  return '<section class="escena ac" data-id="acompana">' +
+    '<div class="izq"><div class="tit">Acompaña Tu<i>Antojo</i></div><ul class="beb" id="acBeb">' + beb + '</ul>' +
+      '<div class="circ"></div><img class="lata" id="acLata" alt=""><img class="masc flota" src="img/mascota-hola.png" alt=""></div>' +
+    '<div class="der"><h2>Especiales</h2><div class="vent"><div class="riel" id="acRiel">' + tar + '</div></div></div></section>';
+}
+function girarAcompana(){
+  var conFoto = BEBIDAS.filter(function(x){ return x.f; });
+  var lata = document.getElementById('acLata'), lis = document.getElementById('acBeb').children, riel = document.getElementById('acRiel');
+  var n = ESPECIALES.length, ancho = 385, bAct = -1, kAct = -1;
+  function ponLata(b){
+    lata.src = 'img/b/' + conFoto[b].f + '.webp';
+    for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('act', BEBIDAS[i] === conFoto[b]);
+  }
+  function tic(){
+    var b = Math.floor(Date.now() / 5000) % conFoto.length;
+    var k = Math.floor(Date.now() / (PASO_ESP * 1000)) % n;
+    if (b !== bAct){
+      if (bAct < 0) ponLata(b);
+      else {
+        MOV.mov(lata, [{transform:'none'}, {opacity:0, transform:'translateY(160px) rotate(14deg)'}], {dur:340, ease:MOV.EASE.sale, fill:'forwards'});
+        setTimeout(function(){
+          lata.getAnimations().forEach(function(a){ a.cancel(); });
+          ponLata(b);
+          MOV.mov(lata, [{opacity:0, transform:'translateY(190px) rotate(-10deg)'}, {opacity:1, offset:.65, transform:'translateY(-14px) rotate(3deg)'}, {transform:'none'}], {dur:620, ease:'ease-out'});
+          if (actual === 'acompana'){ var c = enLienzo(document.querySelector('.ac .circ')); MOV.chispas(lienzo, c.x + c.w*0.5, c.y + c.h*0.4, 3, ['#FFFFFF','#F9A8BB'], 200); }
+        }, 360);
+      }
+      bAct = b;
+    }
+    if (k !== kAct){
+      var tars = riel.children;
+      if (kAct < 0){ riel.style.transition = 'none'; riel.style.transform = 'translateX(' + (-k * ancho) + 'px)'; }
+      else {
+        var izq = (k === 0) ? n : k;                 // tarjeta que queda a la izquierda
+        var sale = tars[izq - 1].querySelector('img'), entra = tars[izq + 2].querySelector('img');
+        // El vaso que se va se encoge, el riel se recorre y el vaso nuevo aparece de golpe.
+        var aSale = MOV.mov(sale, [{transform:'none'}, {opacity:0, transform:'scale(.2) translateY(30%)'}], {dur:480, ease:MOV.EASE.sale, fill:'forwards'});
+        if (entra) entra.style.opacity = '0';
+        riel.style.transition = ''; riel.style.transform = 'translateX(' + (-izq * ancho) + 'px)';
+        setTimeout(function(){
+          if (entra){ entra.style.opacity = ''; MOV.pop(entra, 0, 560); }
+          if (actual === 'acompana' && entra){ var r = enLienzo(entra); MOV.chispas(lienzo, r.x + r.w*0.5, r.y + r.h*0.45, 4, ['#F9A8BB','#A6182E'], r.w*0.5); }
+        }, 480);
+        setTimeout(function(){
+          sale.getAnimations().forEach(function(a){ a.cancel(); });
+          if (k === 0){ riel.style.transition = 'none'; riel.style.transform = 'translateX(0)'; }
+        }, 1150);
+      }
+      kAct = k;
+    }
+  }
+  conFoto.forEach(function(x){ new Image().src = 'img/b/' + x.f + '.webp'; });
+  tic(); setInterval(tic, 400);
+}
+
+/* ============ Movimiento estilo EyeCatch ============
+   Sacado cuadro por cuadro de sus videos (P2 de julio, Base Fit y 2x1 de septiembre).
+   Curvas: entra = expo out, sale = expo in, rebota = back out (con sobrepaso). */
+var MOV = (function(){
+  var EASE = {entra:'cubic-bezier(.16,1,.3,1)', sale:'cubic-bezier(.7,0,.84,0)', rebota:'cubic-bezier(.34,1.56,.64,1)', suave:'cubic-bezier(.45,0,.55,1)'};
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ESTRELLA = 'M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z';
+
+  // Anima transform sumándolo al que ya tenga el elemento (rotaciones, flotado), y opacidad/blur aparte.
+  function mov(el, frames, o){
+    if (!el || !el.animate || quieto) return null;
+    var t = [], f = [], hayF = false;
+    frames.forEach(function(k){
+      var a = {}, b = {};
+      if ('offset' in k){ a.offset = k.offset; b.offset = k.offset; }
+      a.transform = k.transform || 'none';
+      b.opacity = ('opacity' in k) ? k.opacity : 1;
+      if ('filter' in k){ b.filter = k.filter; hayF = true; }
+      t.push(a); f.push(b);
+    });
+    if (hayF) f.forEach(function(b){ if (!('filter' in b)) b.filter = 'blur(0px)'; });
+    var op = {duration:o.dur || 500, delay:o.d || 0, easing:o.ease || EASE.entra, fill:o.fill || 'backwards'};
+    var a1; try { a1 = el.animate(t, Object.assign({composite:'add'}, op)); } catch(e){ a1 = el.animate(t, op); }
+    el.animate(f, op);
+    return a1;
+  }
+  function letras(el){
+    if (!el) return [];
+    if (el._l) return el._l;
+    var out = [];
+    (function walk(n){
+      Array.prototype.slice.call(n.childNodes).forEach(function(c){
+        if (c.nodeType === 3){
+          var frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(function(w){
+            if (!w) return;
+            if (/^\s+$/.test(w)){ frag.appendChild(document.createTextNode(w)); return; }
+            var ws = document.createElement('span'); ws.className = 'lw';
+            Array.from(w).forEach(function(ch){ var sp = document.createElement('span'); sp.className = 'l'; sp.textContent = ch; ws.appendChild(sp); out.push(sp); });
+            frag.appendChild(ws);
+          });
+          c.parentNode.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && c.className !== 'ovalo') walk(c);
+      });
+    })(el);
+    el._l = out; return out;
+  }
+  // Solo las letras del texto suelto, sin las de un hijo (p. ej. el <i> manuscrito del título).
+  function letrasPropias(el){ return letras(el).filter(function(l){ return l.parentNode.parentNode === el; }); }
+
+  var M = {
+    EASE: EASE, mov: mov, letras: letras, letrasPropias: letrasPropias, quieto: quieto,
+    // Letras que llegan girando desde abajo a la derecha, con desenfoque (Base Fit "El lado más").
+    tumbar: function(ls, d, paso){
+      ls.forEach(function(l, i){
+        mov(l, [{opacity:0, transform:'translate(60px,80px) rotate(38deg) scale(.3)', filter:'blur(6px)'},
+                {opacity:1, offset:.6, transform:'translate(-3px,-5px) rotate(-5deg) scale(1.06)', filter:'blur(0px)'},
+                {transform:'none'}], {dur:620, d:(d||0) + i*(paso||38), ease:'cubic-bezier(.2,.8,.2,1)'});
+      });
+    },
+    // Letras que nacen de la línea base y rebotan como gelatina (2x1 "LADY").
+    ola: function(ls, d, paso){
+      ls.forEach(function(l, i){
+        mov(l, [{opacity:0, transform:'scale(1.3,0)'}, {opacity:1, offset:.45, transform:'scale(.9,1.22)'},
+                {offset:.72, transform:'scale(1.05,.9)'}, {transform:'none'}], {dur:720, d:(d||0) + i*(paso||45), ease:'ease-out'});
+      });
+    },
+    // Aparece de golpe: chico y borroso, se pasa tantito y se asienta (globo del 2x1, vasos de Especiales).
+    pop: function(el, d, dur){
+      return mov(el, [{opacity:0, transform:'scale(.25)', filter:'blur(14px)'},
+                      {opacity:1, offset:.62, transform:'scale(1.08)', filter:'blur(0px)'},
+                      {transform:'none'}], {dur:dur||460, d:d, ease:'ease-out'});
+    },
+    // Producto que sube desde abajo (vaso de yogurt en Base Fit).
+    brotar: function(el, d){
+      return mov(el, [{opacity:0, transform:'translateY(45%) scale(.86)'}, {opacity:1, offset:.7, transform:'translateY(-3%) scale(1.02)'},
+                      {transform:'none'}], {dur:640, d:d});
+    },
+    deslizar: function(el, d, dx, dy){
+      return mov(el, [{opacity:0, transform:'translate(' + (dx||0) + 'px,' + (dy||0) + 'px)'}, {transform:'none'}], {dur:560, d:d});
+    },
+    // Texto manuscrito que se va escribiendo de izquierda a derecha.
+    escribir: function(el, d, dur){
+      if (!el || !el.animate || quieto) return;
+      el.animate([{clipPath:'inset(-20% 100% -20% -2%)', filter:'blur(3px)'}, {clipPath:'inset(-20% -2% -20% -2%)', filter:'blur(0px)'}],
+                 {duration:dur||1100, delay:d||0, easing:'cubic-bezier(.5,0,.3,1)', fill:'backwards'});
+    },
+    // Destellos ✦ que crecen girando y se apagan.
+    chispas: function(cont, x, y, n, colores, radio){
+      if (quieto) return;
+      colores = colores || ['#F9A8BB', '#FFFFFF'];
+      for (var i = 0; i < (n||3); i++){
+        (function(i){
+          var tam = 16 + Math.random()*26, ang = Math.random()*Math.PI*2, r = (radio||80) * (0.35 + Math.random()*0.65);
+          var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', 'chispa');
+          sv.style.cssText = 'left:' + (x + Math.cos(ang)*r - tam/2) + 'px;top:' + (y + Math.sin(ang)*r - tam/2) + 'px;width:' + tam + 'px;height:' + tam + 'px';
+          var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', ESTRELLA); p.setAttribute('fill', colores[i % colores.length]); sv.appendChild(p);
+          cont.appendChild(sv);
+          var an = sv.animate([{transform:'scale(0) rotate(-90deg)', opacity:0}, {transform:'scale(1) rotate(0deg)', opacity:1, offset:.4},
+                               {transform:'scale(0) rotate(80deg)', opacity:0}], {duration:900 + Math.random()*400, delay:i*130, easing:'ease-in-out', fill:'both'});
+          an.onfinish = function(){ sv.remove(); };
+        })(i);
+      }
+    },
+    // Óvalo a mano que se dibuja alrededor de una palabra ("FIT", "nosotros.").
+    ovalo: function(el, d, color){
+      if (!el || quieto) return;
+      var w = el.offsetWidth, h = el.offsetHeight, padX = w*0.07, padY = h*0.04;
+      var W = w + padX*2, H = h + padY*2;
+      var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      sv.setAttribute('class', 'ovalo'); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      sv.style.cssText = 'left:' + (-padX) + 'px;top:' + (-padY - h*0.04) + 'px;width:' + W + 'px;height:' + H + 'px';
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      var cx = W/2, cy = H/2, rx = W/2 - 6, ry = H/2 - 8;
+      p.setAttribute('d', 'M' + (cx + rx*0.55) + ' ' + (cy - ry*0.95) +
+        ' C' + (cx + rx*1.05) + ' ' + (cy - ry*0.8) + ' ' + (cx + rx*1.06) + ' ' + (cy + ry*0.8) + ' ' + cx + ' ' + (cy + ry) +
+        ' C' + (cx - rx*1.1) + ' ' + (cy + ry*0.95) + ' ' + (cx - rx*1.04) + ' ' + (cy - ry*1.02) + ' ' + (cx + rx*0.15) + ' ' + (cy - ry*1.04) +
+        ' C' + (cx + rx*0.5) + ' ' + (cy - ry*1.05) + ' ' + (cx + rx*0.75) + ' ' + (cy - ry*0.9) + ' ' + (cx + rx*0.85) + ' ' + (cy - ry*0.7));
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', color || 'currentColor');
+      p.setAttribute('stroke-width', Math.max(6, h*0.045)); p.setAttribute('stroke-linecap', 'round');
+      sv.appendChild(p); el.appendChild(sv);
+      var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      var an = p.animate([{strokeDashoffset:L, offset:0}, {strokeDashoffset:0, offset:.3}, {strokeDashoffset:0, offset:.75}, {strokeDashoffset:-L, offset:1}],
+                         {duration:2400, delay:d||0, easing:'cubic-bezier(.6,0,.3,1)', fill:'both'});
+      an.onfinish = function(){ sv.remove(); };
+      return sv;
+    },
+    // Saludo de la mascota: se mece desde los pies.
+    saluda: function(el){
+      if (!el) return;
+      el.style.transformOrigin = '50% 100%';
+      mov(el, [{transform:'none'}, {transform:'rotate(-7deg)', offset:.25}, {transform:'rotate(5deg)', offset:.5}, {transform:'rotate(-3deg)', offset:.75}, {transform:'none'}],
+          {dur:1100, ease:EASE.suave});
+    },
+    // Mancha de pintura que barre la pantalla en diagonal, tapa, cambia la escena y escurre (2x1).
+    mancha: function(lienzo, color, alTapar){
+      if (quieto){ alTapar(); return; }
+      var cv = document.createElement('canvas'); cv.id = 'mancha'; cv.width = 1920; cv.height = 1080;
+      lienzo.appendChild(cv);
+      var g = cv.getContext('2d'), W = 1920, H = 1080;
+      var dx = -0.82, dy = 0.57, nl = Math.hypot(dx, dy); dx /= nl; dy /= nl; var nx = dy, ny = -dx;
+      var esq = [[0,0],[W,0],[0,H],[W,H]], aMin = 1e9, aMax = -1e9, uMin = 1e9, uMax = -1e9;
+      esq.forEach(function(c){ var a = c[0]*dx + c[1]*dy, u = c[0]*nx + c[1]*ny; aMin = Math.min(aMin,a); aMax = Math.max(aMax,a); uMin = Math.min(uMin,u); uMax = Math.max(uMax,u); });
+      function pt(a, u){ var A = aMin + a*(aMax-aMin), U = uMin + u*(uMax-uMin); return [A*dx + U*nx, A*dy + U*ny]; }
+      var f1 = Math.random()*6, f2 = Math.random()*6;
+      function ola(u, s, f){ return s + 0.05*Math.sin(u*7 + f) + 0.03*Math.sin(u*19 + f*2) + 0.06*Math.exp(-Math.pow((u-0.55)/0.12, 2)); }
+      function frente(s, f){
+        g.beginPath(); var p0 = pt(-0.3, -0.05); g.moveTo(p0[0], p0[1]);
+        for (var i = 0; i <= 60; i++){ var u = -0.05 + i*1.1/60, p = pt(ola(u, s, f), u); g.lineTo(p[0], p[1]); }
+        var p1 = pt(-0.3, 1.05); g.lineTo(p1[0], p1[1]); g.closePath(); g.fill();
+      }
+      var gotas = [], hilos = [];
+      for (var i = 0; i < 26; i++) gotas.push({a:Math.random()*1.1, u:Math.random(), r:5 + Math.random()*24, adelanto:0.03 + Math.random()*0.12});
+      for (var j = 0; j < 12; j++) hilos.push({u:0.05 + Math.random()*0.9, l:0.03 + Math.random()*0.07, w:20 + Math.random()*30, f:Math.random()});
+      var T1 = 560, T2 = 820, t0 = performance.now(), tapado = false;
+      function inOut(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+      function out(t){ return 1 - Math.pow(1 - t, 3); }
+      function cuadro(now){
+        var t = now - t0; g.clearRect(0, 0, W, H); g.fillStyle = color;
+        if (t < T1){
+          var s = -0.2 + 1.45*inOut(t/T1); frente(s, f1);
+          gotas.forEach(function(q){ if (q.a < s + q.adelanto && q.a > s - 0.02){ var p = pt(q.a, q.u); g.beginPath(); g.arc(p[0], p[1], q.r, 0, 7); g.fill(); } });
+        } else {
+          if (!tapado){ tapado = true; alTapar(); }
+          var k = Math.min(1, (t - T1)/T2), s2 = -0.25 + 1.5*out(k);
+          g.fillRect(0, 0, W, H);
+          g.globalCompositeOperation = 'destination-out'; frente(s2, f2); g.globalCompositeOperation = 'source-over';
+          g.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.35)/0.65);
+          gotas.forEach(function(q){ var p = pt(q.a, q.u); if (q.a > s2) return; g.beginPath(); g.arc(p[0], p[1] + 120*k*k, q.r*(1 - k*0.5), 0, 7); g.fill(); });
+          g.globalAlpha = 1;
+          if (k >= 1){ cv.remove(); return; }
+        }
+        requestAnimationFrame(cuadro);
+      }
+      requestAnimationFrame(cuadro);
+    }
+  };
+  return M;
+})();
+
+/* Dónde y de qué color salen los destellos de ambiente en cada escena. */
+var BRILLOS = {
+  antojo:  [['.aj .tit', ['#F9A8BB','#FFFFFF']], ['.aj .caja h3', ['#A6182E','#F9A8BB']], ['.aj .foto', ['#A6182E','#F9A8BB']]],
+  acompana:[['.ac .tit', ['#F9A8BB','#FFFFFF']], ['.ac .circ', ['#FFFFFF','#F9A8BB']], ['.ac h2', ['#A6182E','#F9A8BB']]],
+  marca:   [['.marca .gigante', ['#A6182E','#F9A8BB']], ['.marca .v1', ['#A6182E','#F9A8BB']]]
+};
+function enLienzo(el){
+  var r = el.getBoundingClientRect(), L = lienzo.getBoundingClientRect(), k = L.width / 1920;
+  return {x:(r.left - L.left)/k, y:(r.top - L.top)/k, w:r.width/k, h:r.height/k};
+}
+function brillo(id){
+  var lista = BRILLOS[id]; if (!lista) return;
+  var b = lista[Math.floor(Math.random()*lista.length)], el = lienzo.querySelector(b[0]); if (!el) return;
+  var r = enLienzo(el), lado = Math.random() < .5;
+  MOV.chispas(lienzo, lado ? r.x - 10 : r.x + r.w + 10, r.y + r.h*(0.2 + Math.random()*0.6), 2, b[1], 40);
+}
+
+/* Coreografía de entrada de cada escena (se llama justo cuando la mancha tapa). */
+var ENTRADAS = {
+  antojo: function(s, d){
+    var tit = s.querySelector('.tit');
+    MOV.ola(MOV.letrasPropias(tit), d, 40);
+    MOV.tumbar(MOV.letras(tit.querySelector('i')), d + 420);
+    MOV.deslizar(s.querySelector('.izq .masc'), d + 700, 280, 0);
+    s.querySelectorAll('.izq .paso').forEach(function(p, i){ MOV.deslizar(p, d + 450 + i*260, -90, 0); });
+    s.querySelectorAll('.frutas3 > div').forEach(function(f, i){ MOV.brotar(f, d + 650 + i*130); });
+    s.querySelectorAll('th span').forEach(function(c, i){ MOV.pop(c, d + 950 + i*90); });
+    s.querySelectorAll('tr').forEach(function(r, i){ if (i) MOV.deslizar(r, d + 1050 + i*90, -70, 0); });
+    MOV.deslizar(s.querySelector('.der .paso'), d + 350, 90, 0);
+    s.querySelectorAll('.tops li').forEach(function(li, i){ MOV.deslizar(li, d + 600 + i*28, 0, 16); });
+    MOV.pop(s.querySelector('#ajFoto'), d + 800);
+    MOV.deslizar(s.querySelector('.incl'), d + 1150, 0, 20);
+    MOV.pop(s.querySelector('.caja'), d + 1250, 520);
+    s.querySelectorAll('.tres > div').forEach(function(t, i){ MOV.brotar(t, d + 1450 + i*140); });
+    setTimeout(function(){ var r = enLienzo(tit); MOV.chispas(lienzo, r.x + r.w*0.9, r.y + r.h*0.3, 4, ['#F9A8BB','#FFFFFF'], 90); }, d + 900);
+  },
+  acompana: function(s, d){
+    var tit = s.querySelector('.tit');
+    MOV.ola(MOV.letrasPropias(tit), d, 45);
+    MOV.tumbar(MOV.letras(tit.querySelector('i')), d + 380);
+    MOV.ola(MOV.letras(s.querySelector('h2')), d + 200, 45);
+    s.querySelectorAll('.beb li').forEach(function(li, i){ MOV.deslizar(li, d + 450 + i*70, -70, 0); });
+    MOV.pop(s.querySelector('.circ'), d + 700, 520);
+    MOV.brotar(s.querySelector('#acLata'), d + 880);
+    MOV.deslizar(s.querySelector('.izq .masc'), d + 950, -240, 60);
+    s.querySelectorAll('.tar').forEach(function(t, i){
+      MOV.deslizar(t.querySelector('.cj'), d + 450 + (i % 3)*140, 0, 50);
+      MOV.pop(t.querySelector('img'), d + 650 + (i % 3)*160, 520);
+    });
+  },
+  marca: function(s, d){
+    var sp = s.querySelectorAll('.gigante > span');
+    MOV.tumbar(MOV.letras(sp[0]), d, 45);
+    MOV.tumbar(MOV.letras(sp[1]), d + 300, 45);
+    MOV.brotar(s.querySelector('.v1'), d + 500);
+    MOV.brotar(s.querySelector('.v2'), d + 700);
+    MOV.pop(s.querySelector('.masc'), d + 900, 560);
+    MOV.pop(s.querySelector('.mancha'), d + 100, 900);
+    var g = s.querySelector('.g');
+    if (g){ var viejo = g.querySelector('.ovalo'); if (viejo) viejo.remove(); MOV.ovalo(g, d + 1200, '#F9A8BB'); }
+    MOV.escribir(s.querySelector('.mano'), d + 1400, 1300);
+    setTimeout(function(){ var r = enLienzo(sp[1]); MOV.chispas(lienzo, r.x + r.w, r.y + 20, 4, ['#A6182E','#F9A8BB'], 80); }, d + 1300);
+  }
+};
+var COLORES_MANCHA = ['#A6182E', '#F9A8BB'], vueltaMancha = 0;
+
+var lienzo = document.getElementById('lienzo');
+lienzo.innerHTML = escenaAntojo() + escenaAcompana() + escenaMarca() +
+  '<section class="escena video" data-id="base-fit"><video muted playsinline preload="auto" src="video/base-fit.mp4"></video></section>' +
+  '<div id="avance"></div>';
+
+/* Qué escenas rota cada tele: #pantalla-1, #pantalla-2 o #pantalla-3. Sin nada, rota todo.
+   Cada escena dura DUR; los videos duran lo que dura el video (en segundos). */
+var VIDEOS = {'base-fit': 34};
+var LARGAS = {'antojo': 40, 'acompana': 50};
+var GRUPOS = {
+  'pantalla-1': ['antojo'],
+  'pantalla-2': ['acompana'],
+  'pantalla-3': ['marca','base-fit']
+};
+var TODAS = ['antojo','acompana','marca','base-fit'];
+var avance = document.getElementById('avance');
+var actual = null, reloj = 0;
+function dura(id){ return (VIDEOS[id] || LARGAS[id] || DUR / 1000) * 1000; }
+
+function mostrar(){
+  var ids = GRUPOS[location.hash.slice(1)] || TODAS;
+  var total = 0, i;
+  for (i = 0; i < ids.length; i++) total += dura(ids[i]);
+  // Se guía por el reloj, así todas las teles cambian al mismo tiempo.
+  var t = Date.now() % total, id = ids[0];
+  for (i = 0; i < ids.length; i++){ id = ids[i]; if (t < dura(id)) break; t -= dura(id); }
+  var falta = dura(id) - t;
+  if (id !== actual){
+    var primera = actual === null, tVideo = t;
+    actual = id;
+    var cambiar = function(){
+      var s = lienzo.querySelectorAll('.escena'), sel = null;
+      for (var j = 0; j < s.length; j++){
+        var esta = s[j].getAttribute('data-id') === id, v = s[j].querySelector('video');
+        s[j].classList.toggle('on', esta);
+        if (esta) sel = s[j];
+        if (v){
+          if (esta){ try { v.currentTime = tVideo / 1000; } catch(e){} var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+          else v.pause();
+        }
+      }
+      if (sel && ENTRADAS[id]) ENTRADAS[id](sel, primera ? 150 : 250);
+    };
+    if (primera) cambiar();
+    else MOV.mancha(lienzo, COLORES_MANCHA[vueltaMancha++ % COLORES_MANCHA.length], cambiar);
+  }
+  avance.style.setProperty('--dur', falta + 'ms');
+  avance.classList.remove('corre'); void avance.offsetWidth; avance.classList.add('corre');
+  clearTimeout(reloj); reloj = setTimeout(mostrar, falta + 20);
+}
+function escalar(){
+  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  lienzo.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+}
+window.addEventListener('resize', escalar);
+window.addEventListener('hashchange', function(){ actual = null; mostrar(); });
+escalar(); girarAntojo(); girarAcompana(); mostrar();
+setInterval(function(){ if (actual) brillo(actual); }, 1300);
+setInterval(function(){
+  var sel = lienzo.querySelector('.escena.on'); if (!sel) return;
+  var m = sel.querySelector('.masc'); if (m) MOV.saluda(m);
+}, 9000);
+</script>
+</body>
+</html>
