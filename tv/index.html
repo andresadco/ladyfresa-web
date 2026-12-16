@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Menú de pantallas Lady Fresa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--marco);overflow:hidden}
 body{font-family:var(--cuerpo);color:var(--texto)}
-#lienzo{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--crema);overflow:hidden;transform-origin:center center}
+#lienzo{position:fixed;left:50%;top:50%;width:1920px;height:1080px;background:var(--crema);overflow:hidden;transform-origin:center center}
 
 .escena{position:absolute;inset:0;opacity:0;visibility:hidden}
 .escena.on{opacity:1;visibility:visible}
@@ -719,11 +719,29 @@ function mostrar(){
   avance.classList.remove('corre'); void avance.offsetWidth; avance.classList.add('corre');
   clearTimeout(reloj); reloj = setTimeout(mostrar, falta + 20);
 }
+/* Mide lo que de verdad se ve en la tele (el navegador del Fire TV a veces reporta un tamaño mayor o trae zoom)
+   y ajusta el lienzo a eso. Se repite cada 2 s por si el navegador cambia de tamaño sin avisar. */
 function escalar(){
-  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  var vv = window.visualViewport, d = document.documentElement, G = 1e9;
+  var w = Math.min(window.innerWidth || G, d.clientWidth || G, vv ? vv.width : G);
+  var h = Math.min(window.innerHeight || G, d.clientHeight || G, vv ? vv.height : G);
+  var ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+  var k = Math.min(w / 1920, h / 1080);
+  lienzo.style.left = (ox + w / 2) + 'px'; lienzo.style.top = (oy + h / 2) + 'px';
   lienzo.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
 }
 window.addEventListener('resize', escalar);
+window.addEventListener('load', escalar);
+if (window.visualViewport){ visualViewport.addEventListener('resize', escalar); visualViewport.addEventListener('scroll', escalar); }
+setInterval(escalar, 2000);
+/* Un clic con el control (botón central) pone el menú a pantalla completa, sin la barra del navegador. */
+function completa(){
+  var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (f && !(document.fullscreenElement || document.webkitFullscreenElement)){ try { var p = f.call(d); if (p && p.catch) p.catch(function(){}); } catch(e){} }
+  setTimeout(escalar, 300); setTimeout(escalar, 1200);
+}
+document.addEventListener('click', completa);
+document.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.keyCode === 13) completa(); });
 window.addEventListener('hashchange', function(){ actual = null; mostrar(); });
 escalar(); girarAntojo(); girarAcompana(); mostrar();
 setInterval(function(){ if (actual) brillo(actual); }, 1300);
