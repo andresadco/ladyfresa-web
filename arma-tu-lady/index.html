@@ -870,7 +870,9 @@ let SUCS=[];
 rpc('web_pedido_sucursales').then(d=>{SUCS=Array.isArray(d)?d:[];$('cSend').hidden=!SUCS.length});
 let PAGO_LINEA=/[?&]pagar=1/.test(location.search);rpc('web_pago_linea').then(v=>{if(v===true)PAGO_LINEA=true});
 const PG=(fn,body)=>fetch(SB+'/functions/v1/lf-pago',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:fn,...body})}).then(r=>r.json()).catch(()=>null);
-function pagoElegido(){const r=document.querySelector('input[name=fPago]:checked');return PAGO_LINEA&&r?r.value:'mostrador'}
+function sucPaga(){const x=SUCS.find(s=>s.sucursal===$('fSuc').value);return !(x&&x.pago_linea===false)}
+function pintaPago(){$('fPagoBox').hidden=!PAGO_LINEA||!sucPaga();pintaIntro()}
+function pagoElegido(){const r=document.querySelector('input[name=fPago]:checked');return PAGO_LINEA&&sucPaga()&&r?r.value:'mostrador'}
 function pintaIntro(){$('fIntro').innerHTML=pagoElegido()==='en_linea'?'Pagas aquí y mandamos tu pedido a la tienda. <b>La preparan y solo llegas por ella.</b>':'Mandamos tu pedido a la tienda para que esté listo para cobrarse. <b>Se prepara en cuanto pagues en mostrador.</b>';$('fGo').textContent=pagoElegido()==='en_linea'?'Ir a pagar':'Mandar pedido'}
 document.querySelectorAll('input[name=fPago]').forEach(r=>r.onchange=pintaIntro);
 async function irAPagar(tok){const b=$('sPay');b.disabled=true;b.textContent='Abriendo pago…';const r=await PG('crear',{token:tok});
@@ -909,7 +911,7 @@ renderCartBar();$('cartbar').classList.remove('bump');
 
 $('cSend').onclick=()=>{const sel=$('fSuc');sel.innerHTML='<option value="" disabled selected>Elige tu sucursal</option>';SUCS.forEach(x=>{const o=document.createElement('option');o.value=x.sucursal;o.textContent=x.sucursal+(x.estado==='pausa'?' (en pausa)':'');sel.appendChild(o)});
   try{$('fTel').value=localStorage.getItem('lf_tel')||'';$('fNom').value=localStorage.getItem('lf_nom')||'';const ls=localStorage.getItem('lf_suc');if(ls&&SUCS.some(x=>x.sucursal===ls))sel.value=ls}catch(e){}
-  $('fErr').innerHTML='';$('fPagoBox').hidden=!PAGO_LINEA;pintaIntro();view('vForm')};
+  $('fErr').innerHTML='';sel.onchange=pintaPago;pintaPago();view('vForm')};
 $('fBack').onclick=()=>openCart();
 $('vForm').onsubmit=async e=>{e.preventDefault();const b=$('fGo');b.disabled=true;b.textContent='Mandando…';$('fErr').innerHTML='';
     const pago=pagoElegido();
